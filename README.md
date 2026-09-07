@@ -35,8 +35,7 @@ Todo:
 - add "permit nopass rasp" to /etc/doas.conf \
     **Note:** make sure there is NOTHING in the /etc/doas.d folder
 - Install python: `doas apk add python3`
-- Run gateway playbook: `ansible-playbook ./hosts/gateway/playbook.yml`
-- (Optional) Run dwl playbook for desktop: `ansible-playbook ./hosts/gateway/dwl_pb.yml`
+- Run gateway playbook: `ansible-playbook ./gateway_setup.yml
 
 ### On server (dl)
 - plug ethernet cable from gateway to server
@@ -51,6 +50,6 @@ Todo:
     **Note:** make sure there is NOTHING in the /etc/doas.d folder
 - Install python: `doas apk add python3`
 - **DOUBLE CHECK:** The "zfs_pool_devices" in server_vars.yml is correct
-- Run server playbook: `ansible-playbook ./hosts/server/playbook.yml`
+- Run upgrade playbook: `ansible-playbook ./upgrade.yml`
 - qbittorrent: on initial setup temp password is written to a text file on the machine running ansible
 
