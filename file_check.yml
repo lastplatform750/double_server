@@ -1,0 +1,44 @@
+---
+- name: Server File Check
+  hosts: server
+  become: true
+
+  vars:
+    stacks_dir: "{{ server_internal_dirs['stacks']['path'] }}"
+    stacks_owner: "{{ server_internal_dirs['stacks']['owner'] }}"
+    stacks_group: "{{ server_internal_dirs['stacks']['group'] }}"
+
+    musicmedia_gid: "{{ gid_dict['musicmedia'] }}"
+    vidmedia_gid: "{{ gid_dict['vidmedia'] }}"
+    picmedia_gid: "{{ gid_dict['picmedia'] }}"
+    othermedia_gid: "{{ gid_dict['othermedia'] }}"
+    m2webdata_gid: "{{ gid_dict['m2webdata'] }}"
+
+    qtmp_path: "{{ server_external_dirs['qtmp']['path'] }}"
+    music_untagged_path: "{{ server_external_dirs['music_untagged']['path'] }}"
+    vid_path: "{{ server_external_dirs['vid']['path'] }}"
+    pic_path: "{{ server_external_dirs['pic']['path'] }}"
+    other_path: "{{ server_external_dirs['other']['path'] }}"
+
+  roles:
+    - role: external_drive
+    - role: check_dirs
+      vars:
+        check_dirs_dicts: "{{ [server_external_dirs] }}"
+        check_dirs_zfs_pool: true
+
+  pre_tasks:
+    - name: Set up internal directories
+      ansible.builtin.include_role:
+        name: check_dirs
+      vars:
+        check_dirs_dicts: "{{ [server_internal_dirs] }}"
+
+- name: Gateway File Check
+  hosts: gateway
+  become: true
+
+  roles:
+    - role: check_dirs
+      vars:
+        check_dirs_dicts: "{{ [gateway_dirs] }}"
