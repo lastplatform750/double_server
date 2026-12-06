@@ -1,0 +1,26 @@
+---
+services:
+  syncthing:
+    image: syncthing/syncthing
+    container_name: syncthing
+    hostname: my-syncthing
+    environment:
+      - "PUID=${SYNCTHING_UID}"
+      - "PGID=${SYNCTHING_GID}"
+    volumes:
+      - "${SYNCTHING_CONFIG_PATH}:/var/syncthing/config"
+      - "${PIC_PATH}:/var/syncthing/pic"
+      - "${VID_PATH}:/var/syncthing/vid"
+      - "${MUSIC_PATH}:/var/syncthing/music"
+      - "${GAME_PATH}:/var/syncthing/game"
+      - "${OTHER_PATH}:/var/syncthing/other"
+      - "${ARCHIVE_PATH}:/var/syncthing/archive"
+      - "${DOC_PATH}:/var/syncthing/doc"
+      - "${PROG_PATH}:/var/syncthing/prog"
+    network_mode: host
+    restart: unless-stopped
+    healthcheck:
+      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+      interval: 1m
+      timeout: 10s
+      retries: 3

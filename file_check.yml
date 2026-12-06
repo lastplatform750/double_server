@@ -8,12 +8,6 @@
     stacks_owner: "{{ server_internal_dirs['stacks']['owner'] }}"
     stacks_group: "{{ server_internal_dirs['stacks']['group'] }}"
 
-    musicmedia_gid: "{{ gid_dict['musicmedia'] }}"
-    vidmedia_gid: "{{ gid_dict['vidmedia'] }}"
-    picmedia_gid: "{{ gid_dict['picmedia'] }}"
-    othermedia_gid: "{{ gid_dict['othermedia'] }}"
-    m2webdata_gid: "{{ gid_dict['m2webdata'] }}"
-
     qtmp_path: "{{ server_external_dirs['qtmp']['path'] }}"
     music_untagged_path: "{{ server_external_dirs['music_untagged']['path'] }}"
     vid_path: "{{ server_external_dirs['vid']['path'] }}"

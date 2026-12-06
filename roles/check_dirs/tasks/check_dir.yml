@@ -1,11 +1,11 @@
 ---
-# Inner loop
-- name: Set up directories in dictionary
-  ansible.builtin.file:
-    name: "{{ item.value['path'] }}"
-    state: directory
-    owner: "{{ item.value['owner'] }}"
-    group: "{{ item.value['group'] }}"
-    mode: "{{ item.value['mode'] }}"
-    recurse: "{{ item.value['recurse'] }}"
+# Inner loop: handle a single directory entry at a time so that the
+# read/write/execute user lists can be expanded into ACL entries.
+- name: Set up each directory in dictionary
+  ansible.builtin.include_tasks: check_dir_entry.yml
   loop: "{{ dir_dict | dict2items }}"
+  loop_control:
+    loop_var: check_dirs_item
+    label: "{{ check_dirs_item.key }}"
+  vars:
+    dir_entry: "{{ check_dirs_item.value }}"

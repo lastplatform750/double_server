@@ -31,10 +31,6 @@ services:
     container_name: qbittorrent
     network_mode: "service:gluetun"
     user: "${QBIT_UID}:${QBIT_GID}"
-    group_add:
-      - "${VIDMEDIA_GID}"
-      - "${MUSICMEDIA_GID}"
-      - "${OTHERMEDIA_GID}"
     depends_on:
       gluetun:
         condition: service_started
@@ -49,5 +45,6 @@ services:
       - "${HOST_VID_DIR}:/downloads/vid"
       - "${HOST_MUSIC_DIR}:/downloads/music"
       - "${HOST_OTHER_DIR}:/downloads/other"
+      - "${HOST_GAME_DIR}:/downloads/game"
       - "${HOST_TEMP_DIR}:/downloads/temp"
     restart: unless-stopped

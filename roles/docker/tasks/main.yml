@@ -1,11 +1,12 @@
 ---
-- name: Create stacks dir
+- name: Create stacks dir # noqa: risky-file-permissions
   ansible.builtin.file:
     name: "{{ stacks_dir }}"
     state: directory
     owner: "{{ stacks_owner }}"
     group: "{{ stacks_group }}"
-    mode: "0750"
+  # NOTE: no mode here on purpose. This directory is managed with ACLs by the
+  # check_dirs role; chmod would reset the ACL mask and re-grant group access.
 
 - name: Attempt to add veth module
   block:

@@ -1,0 +1,42 @@
+---
+- name: Create syncthing stacks dir
+  ansible.builtin.file:
+    name: "{{ stacks_dir }}/syncthing"
+    state: directory
+    owner: "{{ stacks_owner }}"
+    group: "{{ stacks_group }}"
+    mode: "0750"
+
+- name: Template in docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ stacks_dir }}/syncthing/docker-compose.yml"
+    owner: "{{ stacks_owner }}"
+    group: "{{ stacks_owner }}"
+    mode: "0700"
+
+- name: Template in .env
+  ansible.builtin.template:
+    src: .env.j2
+    dest: "{{ stacks_dir }}/syncthing/.env"
+    owner: "{{ stacks_owner }}"
+    group: "{{ stacks_owner }}"
+    mode: "0700"
+
+- name: Start the syncthing service
+  community.docker.docker_compose_v2:
+    project_name: syncthing
+    project_src: "{{ stacks_dir }}/syncthing"
+    state: present
+    pull: "{{ update_dockers | ternary('always', 'never', omit) }}"
+  register: syncthing_docker_output
+
+- name: Show results
+  ansible.builtin.debug:
+    var: syncthing_docker_output
+
+- name: Shut syncthing down
+  community.docker.docker_compose_v2:
+    project_src: "{{ stacks_dir }}/syncthing"
+    state: stopped
+  when: debug | bool

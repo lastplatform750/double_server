@@ -15,6 +15,15 @@
     group: "{{ stacks_group }}"
     mode: "0700"
 
+# Older versions of this role injected a PICMEDIA group_add block into the
+# fetched compose. get_url does not overwrite an existing file, so that block
+# can survive even after the group was removed. Strip it out on every run.
+- name: Remove legacy PICMEDIA group_add from immich compose
+  ansible.builtin.blockinfile:
+    path: "{{ stacks_dir }}/immich/docker-compose.yml"
+    block: ""
+    state: absent
+
 - name: Add external volumes to immich server
   ansible.builtin.lineinfile:
     path: "{{ stacks_dir }}/immich/docker-compose.yml"
@@ -22,15 +31,6 @@
     line: "      - {{ item.value['host'] }}:{{ item.value['dest'] }}{{ item.value['flags'] }}"
     state: present
   loop: "{{ immich_volumes | dict2items }}"
-
-- name: Add PICMEDIA group to immich server
-  ansible.builtin.blockinfile:
-    path: "{{ stacks_dir }}/immich/docker-compose.yml"
-    insertafter: "^\\s*container_name:\\s*immich_server\\s*$"
-    block: |2
-          group_add:
-            - "${PICMEDIA_GID}"
-    state: present
 
 - name: Template in .env
   ansible.builtin.template:

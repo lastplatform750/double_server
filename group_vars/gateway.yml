@@ -11,17 +11,26 @@ gateway_dirs:
     path: "/home/{{ gateway_user }}/Zotero"
     owner: "{{ gateway_user }}"
     group: "{{ gateway_user }}"
-    mode: "0700"
+    read: []
+    write:
+      - "{{ gateway_user }}"
+    execute: []
     recurse: true
   pic:
     path: "/home/{{ gateway_user }}/pic"
     owner: "{{ gateway_user }}"
     group: "{{ gateway_user }}"
-    mode: "0700"
+    read: []
+    write:
+      - "{{ gateway_user }}"
+    execute: []
     recurse: true
   input_pic:
     path: "/home/{{ gateway_user }}/input_pic"
     owner: "{{ gateway_user }}"
     group: "{{ gateway_user }}"
-    mode: "0700"
+    read: []
+    write:
+      - "{{ gateway_user }}"
+    execute: []
     recurse: true

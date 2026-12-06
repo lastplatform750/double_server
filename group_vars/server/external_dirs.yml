@@ -4,126 +4,265 @@ server_external_dirs:
   vid:
     path: "{{ external_mount }}/vid"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: false
   vid_live_movie:
     path: "{{ external_mount }}/vid/live_movie"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_live_show:
     path: "{{ external_mount }}/vid/live_show"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_anime_movie:
     path: "{{ external_mount }}/vid/anime_movie"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0755"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_anime_show:
     path: "{{ external_mount }}/vid/anime_show"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0755"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_cartoon_movie:
     path: "{{ external_mount }}/vid/cartoon_movie"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_cartoon_show:
     path: "{{ external_mount }}/vid/cartoon_show"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_key_anime:
     path: "{{ external_mount }}/vid/key_anime"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0755"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_key_cartoon:
     path: "{{ external_mount }}/vid/key_cartoon"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   vid_key_live:
     path: "{{ external_mount }}/vid/key_live"
     owner: qbittorrent
-    group: vidmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - jellyfin
+      - shoko
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   pic:
     path: "{{ external_mount }}/pic"
     owner: "{{ main_user }}"
-    group: picmedia
-    mode: "0750"
+    group: "{{ main_user }}"
+    read:
+      - qbittorrent
+      - immich
+    write:
+      - "{{ main_user }}"
+      - syncthing
+    execute: []
+    recurse: true
+  game:
+    path: "{{ external_mount }}/game"
+    owner: qbittorrent
+    group: qbittorrent
+    read: []
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   music:
     path: "{{ external_mount }}/music"
     owner: "{{ main_user }}"
-    group: musicmedia
-    mode: "0750"
+    group: "{{ main_user }}"
+    read:
+      - qbittorrent
+      - navidrome
+    write:
+      - "{{ main_user }}"
+      - syncthing
+    execute: []
     recurse: false
   music_untagged:
     path: "{{ external_mount }}/music/untagged"
     owner: qbittorrent
-    group: musicmedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - navidrome
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   music_tagged:
     path: "{{ external_mount }}/music/tagged"
     owner: "{{ main_user }}"
-    group: musicmedia
-    mode: "0750"
+    group: "{{ main_user }}"
+    read:
+      - qbittorrent
+      - navidrome
+    write:
+      - "{{ main_user }}"
+      - syncthing
+    execute: []
     recurse: true
   other:
     path: "{{ external_mount }}/other"
     owner: qbittorrent
-    group: othermedia
-    mode: "0750"
+    group: qbittorrent
+    read:
+      - "{{ main_user }}"
+    write:
+      - qbittorrent
+      - syncthing
+    execute: []
     recurse: true
   qtmp:
     path: "{{ external_mount }}/qtmp"
     owner: qbittorrent
     group: qbittorrent
-    mode: "0700"
+    read: []
+    write:
+      - qbittorrent
+    execute: []
     recurse: true
   beets:
     path: "{{ external_mount }}/beets"
     owner: "{{ main_user }}"
     group: "{{ main_user }}"
-    mode: "0700"
+    read: []
+    write:
+      - "{{ main_user }}"
+    execute: []
     recurse: false
   immich_data:
     path: "{{ external_mount }}/immich_data"
     owner: immich
     group: immich
-    mode: "0700"
+    read: []
+    write:
+      - immich
+    execute: []
     recurse: false
   suwayomi_data:
     path: "{{ external_mount }}/suwayomi"
-    mode: "0700"
     owner: suwayomi
     group: suwayomi
+    read: []
+    write:
+      - suwayomi
+    execute: []
     recurse: true
   archive:
     path: "{{ external_mount }}/archive"
     owner: "{{ main_user }}"
     group: "{{ main_user }}"
-    mode: "0700"
-    recurse: false
-  roms:
-    path: "{{ external_mount }}/roms"
+    read: []
+    write:
+      - "{{ main_user }}"
+      - syncthing
+    execute: []
+    recurse: true
+  prog:
+    path: "{{ external_mount }}/prog"
     owner: "{{ main_user }}"
     group: "{{ main_user }}"
-    mode: "0700"
-    recurse: false
+    read: []
+    write:
+      - "{{ main_user }}"
+      - syncthing
+    execute: []
+    recurse: true
+  doc:
+    path: "{{ external_mount }}/doc"
+    owner: "{{ main_user }}"
+    group: "{{ main_user }}"
+    read: []
+    write:
+      - "{{ main_user }}"
+      - syncthing
+    execute: []
+    recurse: true

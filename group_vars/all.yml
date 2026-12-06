@@ -38,5 +38,8 @@ jellyfin_port: 8096
 suwayomi_port: 4567
 shoko_port: 8111
 
+syncthing_webui_port: 8384
+syncthing_data_port: 22000
+
 qbittorrent_webui_port: 8090
 qbittorrent_torrent_port: 50090

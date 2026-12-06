@@ -1,0 +1,185 @@
+---
+- name: "Check whether directory exists: {{ dir_entry['path'] }}"
+  ansible.builtin.stat:
+    path: "{{ dir_entry['path'] }}"
+  register: check_dirs_dir_stat
+
+- name: "Create directory: {{ dir_entry['path'] }}"
+  ansible.builtin.file:
+    path: "{{ dir_entry['path'] }}"
+    state: directory
+    owner: "{{ dir_entry['owner'] | default(check_dirs_default_owner) }}"
+    group: "{{ dir_entry['group'] | default(check_dirs_default_group) }}"
+    # Only set the base mode at creation time. chmod on an existing directory
+    # would overwrite the ACL mask (the group bits shown by stat) and disable
+    # the named ACL entries below.
+    mode: "{{ check_dirs_default_mode if not check_dirs_dir_stat.stat.exists else omit }}"
+
+- name: "Set base owner ACL: {{ dir_entry['path'] }}"
+  ansible.posix.acl:
+    path: "{{ dir_entry['path'] }}"
+    etype: user
+    permissions: "rwx"
+    recalculate_mask: no_mask
+    state: present
+
+- name: "Remove group and other access: {{ dir_entry['path'] }}"
+  ansible.posix.acl:
+    path: "{{ dir_entry['path'] }}"
+    etype: "{{ acl_base.etype }}"
+    permissions: "---"
+    recursive: "{{ dir_entry['recurse'] | default(false) }}"
+    recalculate_mask: no_mask
+    state: present
+  loop:
+    - { etype: group }
+    - { etype: other }
+  loop_control:
+    loop_var: acl_base
+    label: "{{ acl_base.etype }}"
+
+- name: "Compute the desired ACL entries: {{ dir_entry['path'] }}"
+  ansible.builtin.set_fact:
+    check_dirs_acl_entries: >-
+      {%- set read_users = dir_entry['read'] | default([]) -%}
+      {%- set write_users = dir_entry['write'] | default([]) -%}
+      {%- set execute_users = dir_entry['execute'] | default([]) -%}
+      {%- set entries = [] -%}
+      {%- for acl_entity in (read_users + write_users + execute_users) | unique -%}
+      {%- set acl_permissions = ('r' if (acl_entity in read_users or acl_entity in write_users) else '')
+                                ~ ('w' if acl_entity in write_users else '')
+                                ~ ('X' if (acl_entity in read_users or acl_entity in write_users or acl_entity in execute_users) else '') -%}
+      {%- set _ = entries.append({'entity': acl_entity, 'permissions': acl_permissions}) -%}
+      {%- endfor -%}
+      {{ entries }}
+
+- name: "Compute the desired ACL users: {{ dir_entry['path'] }}"
+  ansible.builtin.set_fact:
+    check_dirs_acl_users: "{{ check_dirs_acl_entries | map(attribute='entity') | list }}"
+
+- name: "Get the current ACLs: {{ dir_entry['path'] }}"
+  ansible.builtin.command:
+    argv: >-
+      {{ ['getfacl']
+         + (['--recursive'] if (dir_entry['recurse'] | default(false)) else [])
+         + ['--absolute-names', '--omit-header', dir_entry['path']] }}
+  register: check_dirs_acl_current
+  changed_when: false
+  check_mode: false
+
+- name: "Compute the extraneous ACL users: {{ dir_entry['path'] }}"
+  ansible.builtin.set_fact:
+    check_dirs_acl_extraneous: >-
+      {{ (check_dirs_acl_current.stdout_lines
+          | select('match', '^user:[^:]+:')
+          | map('regex_replace', '^user:([^:]+):.*$', '\1')
+          | unique | list)
+         | difference(check_dirs_acl_users) }}
+
+- name: "Remove extraneous access ACLs: {{ dir_entry['path'] }}"
+  ansible.posix.acl:
+    path: "{{ dir_entry['path'] }}"
+    entity: "{{ acl_user }}"
+    etype: user
+    state: absent
+    recursive: "{{ dir_entry['recurse'] | default(false) }}"
+  loop: "{{ check_dirs_acl_extraneous }}"
+  loop_control:
+    loop_var: acl_user
+    label: "{{ acl_user }}"
+
+- name: "Remove extraneous default ACLs: {{ dir_entry['path'] }}"
+  ansible.posix.acl:
+    path: "{{ dir_entry['path'] }}"
+    entity: "{{ acl_user }}"
+    etype: user
+    default: true
+    state: absent
+    recursive: "{{ dir_entry['recurse'] | default(false) }}"
+  loop: "{{ check_dirs_acl_extraneous }}"
+  loop_control:
+    loop_var: acl_user
+    label: "{{ acl_user }}"
+
+- name: "Set access ACLs: {{ dir_entry['path'] }}"
+  ansible.posix.acl:
+    path: "{{ dir_entry['path'] }}"
+    entity: "{{ acl_entry.entity }}"
+    etype: user
+    permissions: "{{ acl_entry.permissions }}"
+    recursive: "{{ dir_entry['recurse'] | default(false) }}"
+    recalculate_mask: no_mask
+    state: present
+  loop: "{{ check_dirs_acl_entries }}"
+  loop_control:
+    loop_var: acl_entry
+    label: "{{ acl_entry.entity }}"
+
+# setfacl resolves a capital X to an x on directories, which is inherited by new
+# regular files as a *stored* execute bit (masked off at creation). Re-applying
+# the ACL with X later would then make those files executable, so normalize the
+# mask here instead. There is no Ansible module that can target ACL masks only
+# on files or only on directories, hence find + setfacl.
+- name: "Normalize directory ACL masks: {{ dir_entry['path'] }}"
+  ansible.builtin.command:
+    argv: >-
+      {{ ['find', dir_entry['path']]
+         + ([] if (dir_entry['recurse'] | default(false)) else ['-maxdepth', '0'])
+         + ['-type', 'd', '-exec', 'setfacl', '-m', 'm::rwx', '{}', '+'] }}
+  changed_when: false
+  when: check_dirs_acl_entries | length > 0
+
+- name: "Normalize non-executable file ACL masks: {{ dir_entry['path'] }}"
+  ansible.builtin.command:
+    argv:
+      - find
+      - "{{ dir_entry['path'] }}"
+      - -type
+      - f
+      - "!"
+      - -perm
+      - -u+x
+      - -exec
+      - setfacl
+      - -m
+      - "m::rw"
+      - "{}"
+      - "+"
+  changed_when: false
+  when:
+    - dir_entry['recurse'] | default(false)
+    - check_dirs_acl_entries | length > 0
+
+- name: "Normalize executable file ACL masks: {{ dir_entry['path'] }}"
+  ansible.builtin.command:
+    argv:
+      - find
+      - "{{ dir_entry['path'] }}"
+      - -type
+      - f
+      - -perm
+      - -u+x
+      - -exec
+      - setfacl
+      - -m
+      - "m::rwx"
+      - "{}"
+      - "+"
+  changed_when: false
+  when:
+    - dir_entry['recurse'] | default(false)
+    - check_dirs_acl_entries | length > 0
+
+- name: "Set default ACLs: {{ dir_entry['path'] }}"
+  ansible.posix.acl:
+    path: "{{ dir_entry['path'] }}"
+    entity: "{{ acl_entry.entity }}"
+    etype: user
+    permissions: "{{ acl_entry.permissions }}"
+    default: true
+    recursive: "{{ dir_entry['recurse'] | default(false) }}"
+    state: present
+  loop: "{{ check_dirs_acl_entries }}"
+  loop_control:
+    loop_var: acl_entry
+    label: "{{ acl_entry.entity }}"

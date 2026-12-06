@@ -1,2 +1,19 @@
 ---
 check_dirs_zfs_pool: false
+
+# Package that provides the setfacl/getfacl binaries required for ACL management.
+check_dirs_acl_package: acl
+
+# Set to false to skip managing the ACL package (useful when it is already
+# provided by the base image).
+check_dirs_install_acl: true
+
+# Fallback base ownership for directories that do not declare owner/group.
+# ACLs do not replace Unix ownership, so every path still needs an owner.
+check_dirs_default_owner: root
+check_dirs_default_group: root
+
+# Base mode applied when a directory is first created. It is only used at
+# creation time: running chmod on an existing directory would reset the ACL
+# mask (the group bits shown by `stat`/`ls`) and disable the named entries.
+check_dirs_default_mode: "0700"

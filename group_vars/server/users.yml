@@ -13,13 +13,10 @@ service_users:
     name: qbittorrent
     groups:
       - qbittorrent
-      - vidmedia
-      - picmedia
   jellyfin:
     name: jellyfin
     groups:
       - jellyfin
-      - vidmedia
   navidrome:
     name: navidrome
     groups:
@@ -28,7 +25,6 @@ service_users:
     name: immich
     groups:
       - immich
-      - picmedia
   suwayomi:
     name: suwayomi
     groups:
@@ -37,3 +33,7 @@ service_users:
     name: shoko
     groups:
       - shoko
+  syncthing:
+    name: syncthing
+    groups:
+      - syncthing

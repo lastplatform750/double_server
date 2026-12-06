@@ -1,4 +1,10 @@
 ---
+- name: Ensure ACL utilities are installed
+  ansible.builtin.package:
+    name: "{{ check_dirs_acl_package }}"
+    state: present
+  when: check_dirs_install_acl | bool
+
 - name: Check ZFS pool existance
   ansible.builtin.command:
     argv:

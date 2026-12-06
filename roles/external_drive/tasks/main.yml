@@ -59,3 +59,10 @@
     {{ zfs_pool_devices | join(' ') }}
   when: external_drive_result_pool_list.rc == 1
   changed_when: true
+
+- name: Enable POSIX ACLs on the ZFS pool
+  community.general.zfs:
+    name: "{{ zfs_pool_name }}"
+    state: present
+    extra_zfs_properties:
+      acltype: posixacl
